@@ -208,9 +208,10 @@ enemies = []
 lanes = [-280, -240, -200, -160, -120, -80, -40, 0, 40, 80, 120, 160, 200, 240, 280]
 enemy_colors = ["magenta", "orange", "lime", "gold", "pink", "cyan"]
 
-def get_safe_position():
+def get_safe_position(allowed_lanes=None):
     x = random.randint(250, 350)
-    y = random.choice(lanes)
+    lane_pool = allowed_lanes if allowed_lanes else lanes
+    y = random.choice(lane_pool)
     return x, y
 
 def draw_enemy(e):
@@ -231,7 +232,12 @@ def reset_enemy(e):
     e.size_factor = size
     e.enemy_color = random.choice(enemy_colors)
 
-    x, y = get_safe_position()
+    if size == 0.7:
+        allowed_lanes = [lane for lane in lanes if -200 <= lane <= 200]
+    else:
+        allowed_lanes = lanes
+
+    x, y = get_safe_position(allowed_lanes)
     e.goto(x, y)
     draw_enemy(e)
 
@@ -244,10 +250,10 @@ def create_enemy():
     return e
 
 # fewer enemies (performance)
-for _ in range(12):
+for _ in range(2):
     enemies.append(create_enemy())
 
-enemy_speed = 3
+enemy_speed = 2
 
 # ---------------------------
 # CONTROLS
@@ -384,7 +390,12 @@ while True:
         e.setx(e.xcor() - enemy_speed)
         draw_enemy(e)
 
-        if e.xcor() < -400:
+        if e.xcor() < player.xcor():
+            reset_enemy(e)
+            lose_life()
+            if game_over:
+                break
+        elif e.xcor() < -400:
             reset_enemy(e)
 
         # Bullet hit
