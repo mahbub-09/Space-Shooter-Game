@@ -364,7 +364,7 @@ while True:
                     
                     boss.health -= 1
                     if boss.health <= 0:
-                        score += 50
+                        score += 25
                         boss.clear()
                         boss = None
                         draw_ui()
@@ -394,7 +394,7 @@ while True:
                 bullets.remove(bullet)
 
                 if e.size_factor == 0.7:
-                    score += 20
+                    score += 5
                 else:
                     score += 10
 
