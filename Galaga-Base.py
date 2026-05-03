@@ -114,6 +114,17 @@ def update_player_color():
     elif lives == 1:
         player.color("red")
 
+def lose_life():
+    global lives, game_over
+    lives -= 1
+    update_player_color()
+    draw_player()
+    draw_ui()
+
+    if lives <= 0:
+        game_over = True
+        show_game_over()
+
 def draw_player():
     player.clear()
     x, y = player.xcor(), player.ycor()
@@ -340,6 +351,7 @@ while True:
         if boss.xcor() < -400:
             boss.clear()
             boss = None
+            lose_life()
         else:
             draw_boss(boss)
         
@@ -362,15 +374,9 @@ while True:
         
         # Player hit by boss
         if boss and is_collision(player, boss):
-            lives -= 1
-            update_player_color()
-            draw_player()
-            draw_ui()
-            
-            if lives <= 0:
-                game_over = True
-                show_game_over()
-                break
+            boss.clear()
+            boss = None
+            lose_life()
 
     # Enemies
     for e in enemies:
@@ -398,13 +404,7 @@ while True:
 
         # Player hit
         if is_collision(player, e):
-            lives -= 1
-            update_player_color()
             reset_enemy(e)
-            draw_player()
-            draw_ui()
-
-            if lives <= 0:
-                game_over = True
-                show_game_over()
+            lose_life()
+            if game_over:
                 break
