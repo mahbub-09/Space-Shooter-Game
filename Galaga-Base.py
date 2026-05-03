@@ -250,7 +250,7 @@ def create_enemy():
     return e
 
 # fewer enemies (performance)
-for _ in range(2):
+for _ in range(3):
     enemies.append(create_enemy())
 
 enemy_speed = 2
