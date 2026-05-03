@@ -5,7 +5,7 @@ import time
 
 # Screen
 screen = turtle.Screen()
-screen.title("Algorithm Shooter - ZigZag Edition")
+screen.title("Space-Shooter Game")
 screen.bgcolor("#001a00")  # Deep space dark color
 screen.setup(800, 600)
 screen.tracer(0)
