@@ -1,0 +1,8 @@
+# macOS system file
+.DS_Store
+
+# Python version manager
+.python-version
+
+# VS Code settings
+.vscode/

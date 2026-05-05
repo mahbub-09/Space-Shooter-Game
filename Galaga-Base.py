@@ -1,6 +1,5 @@
 import turtle
 import random
-import math
 import time
 
 # Screen
@@ -28,7 +27,7 @@ score = 0
 lives = 3
 game_over = False
 boss = None
-next_boss_score = 150
+next_boss_score = 100
 boss_hits_required = 10
 
 # UI
@@ -134,14 +133,11 @@ def draw_player():
     p3 = (x - 20, y - 10)
 
     player.penup()
-    player.goto(p1)
-    player.pendown()
-    player.begin_fill()
-    player.goto(p2)
-    player.goto(p3)
-    player.goto(p1)
-    player.end_fill()
-    player.penup()
+
+    # Use DDA to draw triangle edges
+    dda_line(player, p1[0], p1[1], p2[0], p2[1])
+    dda_line(player, p2[0], p2[1], p3[0], p3[1])
+    dda_line(player, p3[0], p3[1], p1[0], p1[1])
 
 player_speed = 20
 
@@ -169,21 +165,39 @@ def create_boss():
 
 def draw_boss(b):
     b.clear()
-    x, y = b.xcor(), b.ycor()
+    x0, y0 = int(b.xcor()), int(b.ycor())
     r = int(10 * b.size_factor)
-    b.penup()
-    b.goto(x, y)
-    b.pendown()
+
     b.color("white")
-    b.dot(r * 2)  # Filled circle
     
-    # Draw health indicator
+    x = 0
+    y = r
+    p = 1 - r
+
+    def draw_scanline(cx, cy, x, y):
+        # horizontal fill using your DDA
+        dda_line(b, cx - x, cy + y, cx + x, cy + y)
+        dda_line(b, cx - x, cy - y, cx + x, cy - y)
+        dda_line(b, cx - y, cy + x, cx + y, cy + x)
+        dda_line(b, cx - y, cy - x, cx + y, cy - x)
+
+
+    while x <= y:
+        draw_scanline(x0, y0, x, y)
+
+        x += 1
+        if p < 0:
+            p += 2*x + 1
+        else:
+            y -= 1
+            p += 2*x - 2*y + 1
+
+    # --- keep your HP text exactly the same ---
     b.penup()
-    b.goto(x, y - r - 15)
+    b.goto(x0, y0 - r - 15)
     b.write(f"Boss HP: {b.health}", align="center", font=("Arial", 12, "normal"))
-    
-    # Restore position
-    b.goto(x, y)
+
+    b.goto(x0, y0)
 
 # ---------------------------
 # BULLET
@@ -280,7 +294,7 @@ screen.onkeypress(fire, "space")
 # ---------------------------
 # COLLISION
 # ---------------------------
-def is_collision(t1, t2):
+def is_collision(t1, t2):   # t1 = bullet/player, t2 = enemy/boss
     size = getattr(t2, "size_factor", 1)
     return t1.distance(t2) < (15 * size)
 
