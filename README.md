@@ -50,6 +50,7 @@ This project demonstrates classic computer graphics algorithms:
 - Shoot enemies to gain points:
   - Small enemy → +5
   - Big enemy → +10
+  - Boss → +25
 - Boss appears every **150 points**
 - Boss requires multiple hits to defeat
 - Lose a life if:
